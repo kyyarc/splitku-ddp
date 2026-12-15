@@ -1,2 +1,4 @@
+# Framework antarmuka web
 streamlit>=1.35.0
+# Library tabel untuk menampilkan ringkasan tagihan
 pandas>=2.0.0

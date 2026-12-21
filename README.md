@@ -1,32 +1,52 @@
-# 💸 SplitKu — Aplikasi Pembagi Tagihan Patungan untuk Mahasiswa
+# 💸 SplitKu — Aplikasi Pembagi Tagihan Patungan
 
-**SplitKu** adalah aplikasi web berbasis **Python** dan **Streamlit** untuk membagi tagihan patungan bersama (makan bersama, belanja kelompok, atau kegiatan organisasi mahasiswa) secara cepat, proporsional, dan adil.
+**SplitKu** adalah aplikasi web berbasis **Python** dan **Streamlit** untuk membagi tagihan patungan bersama (makan bareng, belanja kelompok, atau kegiatan mahasiswa) secara cepat, proporsional, dan adil.
+
+---
 
 ## ✨ Fitur Utama
-1. **Input Peserta & Item Tagihan**: Menyimpan daftar peserta dan item beserta penanggungnya ke dalam struktur data `list of dictionary` lengkap dengan validasi input.
-2. **Perhitungan Pembagian Fleksibel**:
-   - **Mode Per Item**: Menghitung tagihan sesuai menu yang dipesan masing-masing peserta (termasuk item *sharing* yang ditanggung bersama).
-   - **Mode Bagi Rata**: Membagi total tagihan sama rata ke seluruh peserta.
-   - Mendukung perhitungan **Diskon (%)**, **Pajak / PB1 (%)**, dan **Biaya Layanan (%)** secara proporsional.
-3. **Pencatatan Pembayaran & Pelunasan Utang**: Menghitung saldo masing-masing peserta dan menyederhanakan transaksi transfer (*"A transfer Rp X ke B"*).
-4. **Ringkasan Tabel & Format Rupiah**: Menampilkan rincian menggunakan `pandas` serta fitur salin teks ringkasan untuk dibagikan ke grup WhatsApp.
 
-## 🧠 Konsep Dasar-Dasar Pemrograman (DDP) yang Diterapkan
-- **Variabel, Operator, Percabangan, & Perulangan**
-- **Struktur Data**: `list` dan `dictionary` (`list of dictionary`)
-- **Fungsi & Rekursif**: Fungsi `jumlah_total()` menggunakan rekursi untuk menjumlahkan nominal tagihan
-- **Modularisasi**: Pemisahan logika bisnis di `logika.py` dan antarmuka di `app.py`
-- **Pemrograman Berorientasi Objek (OOP)**: `class Peserta`, `class Tagihan`, serta pewarisan (*inheritance*) pada `TagihanBagiRata` dan `TagihanPerItem`
+1. **Kelola Peserta & Item Tagihan**
+   - Menambah, **mengedit** (nama, harga, dan penanggung item), dan menghapus daftar peserta maupun item.
+   - Menggunakan struktur data `list of dictionary` lengkap dengan validasi input.
 
-## 🚀 Cara Menjalankan Aplikasi Secara Lokal
+2. **Perhitungan Pembagian Fleksibel**
+   - **Mode Per Item:** Menghitung tagihan sesuai menu yang dipesan masing-masing peserta (termasuk item _sharing_ yang ditanggung bersama).
+   - **Mode Bagi Rata:** Membagi total tagihan sama rata ke seluruh peserta.
+   - Mendukung **Diskon (%)**, **Pajak / PB1 (%)**, dan **Biaya Layanan (%)** secara proporsional.
 
-1. **Clone repositori ini**:
+3. **Pencatatan Pembayaran & Pelunasan**
+   - Menghitung saldo masing-masing peserta secara otomatis.
+   - Menyederhanakan transaksi transfer antar peserta (_"A transfer Rp X ke B"_).
+
+4. **Ringkasan & Berbagi**
+   - Menampilkan tabel rincian tagihan menggunakan `pandas` dengan format Rupiah.
+   - Dilengkapi fitur salin teks ringkasan yang siap dikirim ke grup WhatsApp.
+
+---
+
+## 🧠 Konsep Dasar-Dasar Pemrograman (DDP)
+
+- **Dasar Pemrograman:** Variabel, operator, percabangan (`if/elif/else`), dan perulangan (`for/while`).
+- **Struktur Data:** `list` dan `dictionary` (`list of dictionary`).
+- **Fungsi & Rekursif:** Fungsi `jumlah_total()` menggunakan rekursi untuk menjumlahkan nominal tagihan.
+- **Modularisasi:** Pemisahan logika perhitungan (`logika.py`) dan antarmuka pengguna (`app.py`).
+- **OOP (Pemrograman Berorientasi Objek):** Implementasi `class Peserta`, `class Tagihan`, serta pewarisan (_inheritance_) pada `TagihanBagiRata` dan `TagihanPerItem`.
+
+---
+
+## 🚀 Cara Menjalankan Aplikasi
+
+1. **Clone repositori**
+
    ```bash
-   git clone https://github.com/username/splitku-ddp.git
+   git clone [https://github.com/username/splitku-ddp.git](https://github.com/username/splitku-ddp.git)
    cd splitku-ddp
+
    ```
 
 2. **Install dependensi**:
+
    ```bash
    pip install -r requirements.txt
    ```

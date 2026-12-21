@@ -12,7 +12,6 @@ from logika import (
     TagihanPerItem,
     format_rupiah,
     jumlah_total,
-    uji_pembagian,
     validasi_input,
 )
 
@@ -40,6 +39,8 @@ def inisialisasi_state() -> None:
         st.session_state["daftar_peserta"] = ["Agung", "Budi", "Citra"]
     if "daftar_item" not in st.session_state:
         st.session_state["daftar_item"] = []
+    if "edit_item_idx" not in st.session_state:
+        st.session_state["edit_item_idx"] = None
 
 
 def hapus_kunci_bayar(nama: str) -> None:
@@ -58,6 +59,7 @@ def reset_data() -> None:
         hapus_kunci_bayar(nama)
     st.session_state["daftar_peserta"] = []
     st.session_state["daftar_item"] = []
+    st.session_state["edit_item_idx"] = None
 
 
 def muat_data_contoh() -> None:
@@ -98,6 +100,22 @@ def hapus_item(idx: int) -> None:
     daftar = st.session_state["daftar_item"]
     if 0 <= idx < len(daftar):
         st.session_state["daftar_item"] = daftar[:idx] + daftar[idx + 1:]
+        # Sesuaikan edit_item_idx agar tidak menunjuk ke item yang salah
+        edit_idx = st.session_state["edit_item_idx"]
+        if edit_idx == idx:
+            st.session_state["edit_item_idx"] = None
+        elif edit_idx is not None and edit_idx > idx:
+            st.session_state["edit_item_idx"] = edit_idx - 1
+
+
+def mulai_edit_item(idx: int) -> None:
+    """Mengaktifkan mode edit untuk item pada indeks tertentu."""
+    st.session_state["edit_item_idx"] = idx
+
+
+def batal_edit_item() -> None:
+    """Menutup mode edit tanpa menyimpan perubahan."""
+    st.session_state["edit_item_idx"] = None
 
 
 # =====================================================================
@@ -208,17 +226,6 @@ def main() -> None:
         st.button("📝 Muat Data Contoh", use_container_width=True, on_click=muat_data_contoh)
         st.button("🗑️ Reset Semua Data", use_container_width=True, on_click=reset_data)
 
-        st.divider()
-        with st.expander("🧪 Uji Logika (Unit Test)"):
-            if st.button("Jalankan Uji Pembagian", use_container_width=True):
-                hasil_uji = uji_pembagian()
-                if hasil_uji["status"] == "PASSED":
-                    st.success(f"Status: {hasil_uji['status']} | Total: {hasil_uji['total_tagihan']}")
-                else:
-                    st.error(f"Status: {hasil_uji['status']} | Total: {hasil_uji['total_tagihan']}")
-                for ket in hasil_uji["detail_transfer"]:
-                    st.write(f"- {ket}")
-
     # ---------- BAGIAN 1 & 2: peserta dan item ----------
     col_kiri, col_kanan = st.columns([1, 1.5], gap="large")
 
@@ -300,24 +307,85 @@ def main() -> None:
         if daftar_item:
             st.write("**Daftar Item Tercatat:**")
             for idx, item in enumerate(daftar_item):
-                c1, c2, c3, c4 = st.columns([3, 2, 3, 1])
-                c1.write(f"**{item['nama']}**")
-                c2.write(format_rupiah(item["harga"]))
+                # Jika item ini sedang dalam mode EDIT
+                if st.session_state["edit_item_idx"] == idx:
+                    with st.container(border=True):
+                        c_ed1, c_ed2 = st.columns([2, 1])
+                        edit_nama = c_ed1.text_input(
+                            "Nama Item",
+                            value=item["nama"],
+                            key=f"edit_nama_{idx}",
+                        )
+                        edit_harga = c_ed2.number_input(
+                            "Harga (Rp)",
+                            min_value=0,
+                            step=1000,
+                            value=int(item["harga"]),
+                            key=f"edit_harga_{idx}",
+                        )
 
-                if mode_pembagian == MODE_RATA:
-                    c3.caption("Oleh: Semua Peserta")
-                elif item["penanggung"]:
-                    c3.caption(f"Oleh: {', '.join(item['penanggung'])}")
+                        if mode_pembagian == MODE_ITEM:
+                            default_valid = [p for p in item["penanggung"] if p in daftar_peserta]
+                            edit_penanggung = st.multiselect(
+                                "Ditanggung Oleh:",
+                                options=daftar_peserta,
+                                default=default_valid,
+                                key=f"edit_penanggung_{idx}",
+                            )
+                        else:
+                            st.caption("ℹ️ Mode **Bagi Rata** aktif: item otomatis ditanggung seluruh peserta.")
+                            edit_penanggung = list(daftar_peserta)
+
+                        c_simpan, c_batal = st.columns(2)
+                        if c_simpan.button("💾 Simpan", key=f"simpan_item_{idx}", type="primary", use_container_width=True):
+                            if not edit_nama.strip():
+                                st.error("Nama item tidak boleh kosong.")
+                            elif edit_harga <= 0:
+                                st.error("Harga item harus lebih dari Rp 0.")
+                            elif mode_pembagian == MODE_ITEM and not edit_penanggung:
+                                st.error("Pilih minimal 1 peserta yang menanggung item ini.")
+                            else:
+                                st.session_state["daftar_item"][idx] = {
+                                    "nama": edit_nama.strip(),
+                                    "harga": float(edit_harga),
+                                    "penanggung": list(edit_penanggung),
+                                }
+                                st.session_state["edit_item_idx"] = None
+                                st.rerun()
+
+                        c_batal.button(
+                            "Batal",
+                            key=f"batal_item_{idx}",
+                            use_container_width=True,
+                            on_click=batal_edit_item,
+                        )
+                # Tampilan normal (dengan tombol Edit & Hapus)
                 else:
-                    c3.caption("⚠️ Belum ada penanggung")
+                    c1, c2, c3, c_edit, c_hapus = st.columns([2.8, 1.8, 2.6, 0.9, 0.9])
+                    c1.write(f"**{item['nama']}**")
+                    c2.write(format_rupiah(item["harga"]))
 
-                c4.button(
-                    "🗑️",
-                    key=f"hapus_item_{idx}",
-                    help="Hapus item",
-                    on_click=hapus_item,
-                    args=(idx,),
-                )
+                    if mode_pembagian == MODE_RATA:
+                        c3.caption("Oleh: Semua Peserta")
+                    elif item["penanggung"]:
+                        c3.caption(f"Oleh: {', '.join(item['penanggung'])}")
+                    else:
+                        c3.caption("⚠️ Belum ada penanggung")
+
+                    c_edit.button(
+                        "✏️",
+                        key=f"edit_item_{idx}",
+                        help="Edit item",
+                        on_click=mulai_edit_item,
+                        args=(idx,),
+                    )
+                    c_hapus.button(
+                        "🗑️",
+                        key=f"hapus_item_{idx}",
+                        help="Hapus item",
+                        on_click=hapus_item,
+                        args=(idx,),
+                    )
 
             subtotal_sementara = jumlah_total([i["harga"] for i in daftar_item])
             st.markdown(f"**Subtotal Item (Sebelum Pajak/Diskon): {format_rupiah(subtotal_sementara)}**")

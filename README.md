@@ -34,13 +34,18 @@
 - **OOP (Pemrograman Berorientasi Objek):** Implementasi `class Peserta`, `class Tagihan`, serta pewarisan (_inheritance_) pada `TagihanBagiRata` dan `TagihanPerItem`.
 
 ---
+## 📂 Dokumentasi & Lampiran
+
+- **Google Drive Proyek:** [Folder Google Drive SplitKu](https://drive.google.com/drive/folders/1n7odn9Xu5t_UUXUgP_A9IgjXhibsnHzt)
+
+---
 
 ## 🚀 Cara Menjalankan Aplikasi
 
 1. **Clone repositori**
 
    ```bash
-   git clone [https://github.com/username/splitku-ddp.git](https://github.com/username/splitku-ddp.git)
+   git clone [https://github.com/kyyarc/splitku-ddp.git](https://github.com/kyyarc/splitku-ddp.git)
    cd splitku-ddp
 
    ```
@@ -55,3 +60,8 @@
    ```bash
    streamlit run app.py
    ```
+---
+
+## ?? Dokumentasi & Lampiran
+
+- **Google Drive Proyek:** https://drive.google.com/drive/folders/1n7odn9Xu5t_UUXUgP_A9IgjXhibsnHzt

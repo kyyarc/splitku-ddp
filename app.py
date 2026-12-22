@@ -237,7 +237,7 @@ def main() -> None:
             submit_peserta = st.form_submit_button("➕ Tambah Peserta", use_container_width=True)
 
         if submit_peserta:
-            nama_bersih = nama_baru.strip()
+            nama_bersih = (nama_baru or "").strip()
             daftar_sekarang = st.session_state["daftar_peserta"]
             if not nama_bersih:
                 st.error("Nama peserta tidak boleh kosong.")
@@ -285,9 +285,10 @@ def main() -> None:
             submit_item = st.form_submit_button("➕ Tambah Item ke Daftar", use_container_width=True)
 
         if submit_item:
+            nama_item_bersih = (nama_item or "").strip()
             if not daftar_peserta:
                 st.error("Tambahkan peserta terlebih dahulu sebelum mengisi item.")
-            elif not nama_item.strip():
+            elif not nama_item_bersih:
                 st.error("Nama item tidak boleh kosong.")
             elif harga_item <= 0:
                 st.error("Harga item harus lebih dari Rp 0.")
@@ -296,7 +297,7 @@ def main() -> None:
             else:
                 st.session_state["daftar_item"] = st.session_state["daftar_item"] + [
                     {
-                        "nama": nama_item.strip(),
+                        "nama": nama_item_bersih,
                         "harga": float(harga_item),
                         "penanggung": list(penanggung_item),
                     }
@@ -338,7 +339,8 @@ def main() -> None:
 
                         c_simpan, c_batal = st.columns(2)
                         if c_simpan.button("💾 Simpan", key=f"simpan_item_{idx}", type="primary", use_container_width=True):
-                            if not edit_nama.strip():
+                            edit_nama_bersih = (edit_nama or "").strip()
+                            if not edit_nama_bersih:
                                 st.error("Nama item tidak boleh kosong.")
                             elif edit_harga <= 0:
                                 st.error("Harga item harus lebih dari Rp 0.")
@@ -346,7 +348,7 @@ def main() -> None:
                                 st.error("Pilih minimal 1 peserta yang menanggung item ini.")
                             else:
                                 st.session_state["daftar_item"][idx] = {
-                                    "nama": edit_nama.strip(),
+                                    "nama": edit_nama_bersih,
                                     "harga": float(edit_harga),
                                     "penanggung": list(edit_penanggung),
                                 }
